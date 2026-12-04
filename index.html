@@ -1,0 +1,3305 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>하루로그 &amp; 스마트 가계부</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+  :root {
+    --primary: #4f46e5;
+    --primary-dark: #3730a3;
+    --primary-soft: #eef2ff;
+    --primary-mid: #c7d2fe;
+    --green: #16a34a;
+    --green-dark: #15803d;
+    --green-soft: #dcfce7;
+    --orange: #ea580c;
+    --orange-soft: #ffedd5;
+    --red: #dc2626;
+    --red-soft: #fee2e2;
+    --blue: #0284c7;
+    --blue-soft: #e0f2fe;
+    --purple: #7e22ce;
+    --purple-soft: #f3e8ff;
+    --bg: #f5f6fa;
+    --card: #ffffff;
+    --text: #111827;
+    --text-sub: #4b5563;
+    --text-muted: #9ca3af;
+    --border: #e5e7eb;
+    --border-soft: #f1f5f9;
+    --radius-xl: 20px;
+    --radius-lg: 16px;
+    --radius-md: 12px;
+    --radius-sm: 8px;
+    --shadow-sm: 0 1px 3px rgba(17, 24, 39, 0.05);
+    --shadow-lg: 0 20px 50px rgba(15, 23, 42, 0.18);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    padding-bottom: 64px;
+  }
+
+  .app-shell {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 16px 14px 40px;
+  }
+
+  /* Top App Header Card */
+  .top-header-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    padding: 16px;
+    box-shadow: var(--shadow-sm);
+    margin-bottom: 12px;
+  }
+
+  .brand-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .brand-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .brand-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 13px;
+    background: linear-gradient(135deg, #6366f1 0%, #4338ca 100%);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+    flex-shrink: 0;
+  }
+
+  .brand-title {
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--text);
+  }
+
+  .brand-subtitle {
+    font-size: 12px;
+    color: var(--text-sub);
+  }
+
+  .user-control-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border-soft);
+  }
+
+  .select-pill {
+    appearance: none;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 7px 30px 7px 12px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    cursor: pointer;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%234b5563' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+  }
+
+  .user-dot-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .color-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    display: inline-block;
+    flex-shrink: 0;
+  }
+
+  .btn-user-auth {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--primary);
+    color: #fff;
+    border: none;
+    border-radius: 999px;
+    padding: 7px 13px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(79, 70, 229, 0.24);
+  }
+
+  .btn-user-auth:hover {
+    background: var(--primary-dark);
+  }
+
+  .badge-count {
+    background: rgba(255, 255, 255, 0.22);
+    color: #fff;
+    padding: 1px 7px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 700;
+  }
+
+  .btn-icon-square {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text-sub);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 15px;
+  }
+
+  .btn-icon-square:hover {
+    background: var(--primary-soft);
+    color: var(--primary);
+    border-color: var(--primary-mid);
+  }
+
+  /* Primary Navigation */
+  .main-mode-switch {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 5px;
+    box-shadow: var(--shadow-sm);
+    margin-bottom: 10px;
+  }
+
+  .mode-tab-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 11px 12px;
+    border-radius: 12px;
+    border: none;
+    background: transparent;
+    color: var(--text-sub);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .mode-tab-btn.active {
+    background: var(--primary-soft);
+    color: var(--primary);
+    box-shadow: inset 0 0 0 1px var(--primary-mid);
+  }
+
+  /* Date Selector Bar */
+  .date-nav-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    box-shadow: var(--shadow-sm);
+    margin-bottom: 14px;
+  }
+
+  .date-nav-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .date-arrow-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--text);
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .date-picker-trigger {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--text);
+    background: var(--border-soft);
+  }
+
+  .date-picker-trigger input[type="date"] {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    width: 100%;
+    height: 100%;
+    cursor: pointer;
+  }
+
+  .btn-today {
+    background: var(--primary);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 7px 14px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  /* Sub-tabs */
+  .sub-tabs-bar {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border-bottom: 2px solid var(--border);
+    background: var(--card);
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    overflow: hidden;
+  }
+
+  .sub-tab-btn {
+    padding: 13px 10px;
+    border: none;
+    background: transparent;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text-sub);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    position: relative;
+  }
+
+  .sub-tab-btn.active {
+    color: var(--primary);
+    background: #fafaff;
+  }
+
+  .sub-tab-btn.active::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -2px;
+    height: 3px;
+    background: var(--primary);
+  }
+
+  .today-body-panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-top: none;
+    border-radius: 0 0 var(--radius-xl) var(--radius-xl);
+    padding: 16px;
+    box-shadow: var(--shadow-sm);
+    margin-bottom: 16px;
+  }
+
+  /* KPI Grid */
+  .kpi-grid-2x2 {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .kpi-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .kpi-icon-box {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 19px;
+    flex-shrink: 0;
+  }
+
+  .kpi-label {
+    font-size: 12px;
+    color: var(--text-sub);
+    font-weight: 600;
+    margin-bottom: 2px;
+  }
+
+  .kpi-val-orange { font-size: 18px; font-weight: 800; color: var(--orange); }
+  .kpi-val-red { font-size: 18px; font-weight: 800; color: var(--red); }
+  .kpi-val-green { font-size: 18px; font-weight: 800; color: var(--green); }
+  .kpi-val-blue { font-size: 18px; font-weight: 800; color: var(--blue); }
+
+  /* Separated Entry Blocks */
+  .entry-module-card {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 16px;
+    margin-bottom: 14px;
+    background: #fcfcfd;
+  }
+
+  .entry-module-card.meal-module {
+    border-color: #fed7aa;
+    background: #fffdfb;
+  }
+
+  .entry-module-card.workout-module {
+    border-color: #bae6fd;
+    background: #fafeff;
+  }
+
+  .entry-module-card.diary-module {
+    border-color: #e9d5ff;
+    background: #fdfaff;
+  }
+
+  .module-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .module-head-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .module-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 17px;
+    flex-shrink: 0;
+  }
+
+  .module-title {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--text);
+  }
+
+  .module-sub {
+    font-size: 12px;
+    color: var(--text-sub);
+  }
+
+  /* 4 Meal Slots Grid */
+  .meal-slots-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  @media (max-width: 560px) {
+    .meal-slots-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .meal-slot-box {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 11px;
+  }
+
+  .meal-slot-title {
+    font-size: 12.5px;
+    font-weight: 800;
+    color: var(--orange);
+    margin-bottom: 7px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .meal-slot-inputs {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .form-control {
+    width: 100%;
+    padding: 8px 11px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    font-size: 13px;
+    color: var(--text);
+    background: #fff;
+  }
+
+  .form-control:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+  }
+
+  .form-label {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-sub);
+    margin-bottom: 5px;
+  }
+
+  .label-with-action {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 5px;
+  }
+
+  .btn-inline-add-cat {
+    border: 1px solid #a7f3d0;
+    background: #ecfdf5;
+    color: var(--green-dark);
+    border-radius: 7px;
+    padding: 2px 8px;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .btn-inline-add-cat:hover {
+    background: #d1fae5;
+  }
+
+  .custom-cat-box {
+    display: none;
+    gap: 6px;
+    margin-top: 7px;
+    align-items: center;
+  }
+
+  .custom-cat-box.open {
+    display: flex;
+  }
+
+  .btn-save-custom-cat {
+    background: var(--green);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 7px 11px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .form-row-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  @media (max-width: 560px) {
+    .form-row-2 {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .btn-save-meal {
+    width: 100%;
+    background: var(--orange);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius-md);
+    padding: 11px 16px;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .btn-save-meal:hover {
+    background: #c2410c;
+  }
+
+  /* Workout Sport Chips + Add Custom Sport */
+  .sport-chips-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-bottom: 10px;
+  }
+
+  .sport-chip-btn {
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--text);
+    border-radius: 999px;
+    padding: 6px 12px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.14s;
+  }
+
+  .sport-chip-btn:hover {
+    border-color: #7dd3fc;
+    background: var(--blue-soft);
+  }
+
+  .sport-chip-btn.active {
+    background: var(--blue);
+    color: #fff;
+    border-color: var(--blue);
+  }
+
+  .btn-add-sport-dashed {
+    border: 1px dashed #0284c7;
+    background: #f0f9ff;
+    color: var(--blue);
+    border-radius: 999px;
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .btn-add-sport-dashed:hover {
+    background: #e0f2fe;
+  }
+
+  .custom-sport-inline {
+    display: none;
+    gap: 6px;
+    margin-bottom: 10px;
+    align-items: center;
+  }
+
+  .custom-sport-inline.open {
+    display: flex;
+  }
+
+  .btn-save-workout {
+    background: var(--blue);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 9px 15px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .btn-save-workout:hover {
+    background: #0369a1;
+  }
+
+  /* Mood Selector & Diary */
+  .mood-picker-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-bottom: 10px;
+  }
+
+  .mood-btn {
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--text);
+    border-radius: 12px;
+    padding: 7px 11px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .mood-btn.active {
+    background: var(--purple-soft);
+    border-color: #c084fc;
+    color: var(--purple);
+  }
+
+  .btn-save-diary {
+    background: var(--purple);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 9px 15px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .btn-save-diary:hover {
+    background: #6b21a8;
+  }
+
+  /* Smart Ledger Tab Styles */
+  .input-box-card {
+    border: 1.5px solid #a7f3d0;
+    background: #fafffc;
+    border-radius: var(--radius-lg);
+    padding: 16px;
+    margin-bottom: 16px;
+  }
+
+  .input-box-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .input-box-badge {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: var(--green-soft);
+    color: var(--green);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+  }
+
+  .seg-toggle-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    background: #f3f4f6;
+    padding: 3px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+  }
+
+  .seg-toggle-btn {
+    border: none;
+    background: transparent;
+    padding: 7px 8px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-sub);
+    cursor: pointer;
+  }
+
+  .seg-toggle-btn.active-expense {
+    background: #fff;
+    color: var(--red);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  }
+
+  .seg-toggle-btn.active-income {
+    background: #fff;
+    color: var(--green);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  }
+
+  .btn-add-ledger-green {
+    width: 100%;
+    background: var(--green);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius-md);
+    padding: 13px 16px;
+    font-size: 15px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(22, 163, 74, 0.22);
+  }
+
+  .btn-add-ledger-green:hover {
+    background: var(--green-dark);
+  }
+
+  .ledger-summary-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin: 14px 0 16px;
+  }
+
+  @media (max-width: 560px) {
+    .ledger-summary-3 {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .ledger-stat-box {
+    background: #f9fafb;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 12px 10px;
+    text-align: center;
+  }
+
+  .ledger-stat-title {
+    font-size: 11.5px;
+    color: var(--text-sub);
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+
+  .ledger-stat-amount {
+    font-size: 16px;
+    font-weight: 800;
+  }
+
+  .ledger-stat-sub {
+    font-size: 11px;
+    color: var(--orange);
+    font-weight: 600;
+    margin-top: 3px;
+  }
+
+  .ledger-detail-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border-soft);
+  }
+
+  .ledger-detail-item:last-child {
+    border-bottom: none;
+  }
+
+  .ledger-detail-tags {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 4px;
+  }
+
+  .tag-auto-sync {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--orange);
+    background: #fff7ed;
+    padding: 1px 6px;
+    border-radius: 5px;
+  }
+
+  .ledger-item-title {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .ledger-item-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .amount-minus { font-size: 14px; font-weight: 800; color: var(--red); }
+  .amount-plus { font-size: 14px; font-weight: 800; color: var(--green); }
+
+  .btn-del-mini {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+    font-size: 13px;
+    padding: 4px 6px;
+    border-radius: 6px;
+  }
+
+  .btn-del-mini:hover {
+    color: var(--red);
+    background: var(--red-soft);
+  }
+
+  /* Section Card with top accent bar */
+  .section-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    padding: 18px 16px;
+    box-shadow: var(--shadow-sm);
+    margin-bottom: 16px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .section-card.accent-indigo::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, #6366f1, #8b5cf6);
+  }
+
+  .section-head-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .section-head-left {
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+  }
+
+  .section-icon-circle {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    background: var(--primary-soft);
+    color: var(--primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+
+  .section-title {
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--text);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .pill-tag-gray {
+    background: #f3f4f6;
+    color: var(--text-sub);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+
+  .section-desc {
+    font-size: 12.5px;
+    color: var(--text-sub);
+    margin-top: 2px;
+  }
+
+  /* Filter Chips */
+  .filter-chips-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    background: #f8fafc;
+    padding: 8px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-soft);
+    margin-bottom: 16px;
+  }
+
+  .filter-chip {
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text-sub);
+    padding: 6px 11px;
+    border-radius: 9px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .filter-chip:hover {
+    background: #fff;
+    color: var(--text);
+  }
+
+  .filter-chip.active {
+    background: #fff;
+    color: var(--primary);
+    border-color: var(--primary-mid);
+    box-shadow: 0 1px 4px rgba(79, 70, 229, 0.1);
+  }
+
+  /* Timeline Items */
+  .timeline-list {
+    position: relative;
+    padding-left: 22px;
+  }
+
+  .timeline-list::before {
+    content: "";
+    position: absolute;
+    left: 6px;
+    top: 8px;
+    bottom: 8px;
+    width: 2px;
+    background: #e5e7eb;
+  }
+
+  .timeline-item {
+    position: relative;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 13px 14px;
+    margin-bottom: 12px;
+  }
+
+  .timeline-dot {
+    position: absolute;
+    left: -20px;
+    top: 18px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    border: 2px solid #fff;
+    box-shadow: 0 0 0 1.5px currentColor;
+  }
+
+  .tl-top-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 6px;
+  }
+
+  .badge-date-dark {
+    background: #1f2937;
+    color: #fff;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 6px;
+  }
+
+  .badge-user {
+    background: var(--primary-soft);
+    color: var(--primary);
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 6px;
+  }
+
+  .badge-cat-expense {
+    background: var(--red-soft);
+    color: var(--red);
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 6px;
+  }
+
+  .badge-cat-meal {
+    background: var(--orange-soft);
+    color: var(--orange);
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 6px;
+  }
+
+  .badge-cat-workout {
+    background: var(--blue-soft);
+    color: var(--blue);
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 6px;
+  }
+
+  .badge-cat-diary {
+    background: var(--purple-soft);
+    color: var(--purple);
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 6px;
+  }
+
+  .badge-amount-red {
+    background: var(--red-soft);
+    color: var(--red);
+    font-size: 12px;
+    font-weight: 800;
+    padding: 2px 9px;
+    border-radius: 6px;
+  }
+
+  .badge-amount-green {
+    background: var(--green-soft);
+    color: var(--green);
+    font-size: 12px;
+    font-weight: 800;
+    padding: 2px 9px;
+    border-radius: 6px;
+  }
+
+  .badge-amount-orange {
+    background: var(--orange-soft);
+    color: var(--orange);
+    font-size: 12px;
+    font-weight: 800;
+    padding: 2px 9px;
+    border-radius: 6px;
+  }
+
+  .tl-sub {
+    font-size: 12.5px;
+    color: var(--text-sub);
+    margin-bottom: 8px;
+  }
+
+  .tl-footer {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .btn-jump-date {
+    background: #fff;
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 8px;
+    padding: 5px 10px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .btn-jump-date:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+    background: var(--primary-soft);
+  }
+
+  .btn-tl-delete {
+    background: #fff;
+    border: 1px solid #fecaca;
+    color: var(--red);
+    border-radius: 8px;
+    padding: 5px 10px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .btn-tl-delete:hover {
+    background: var(--red-soft);
+  }
+
+  /* Stats & Report View */
+  .period-pills-bar {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    background: #f3f4f6;
+    padding: 5px;
+    border-radius: 12px;
+    margin-bottom: 14px;
+  }
+
+  .period-pill-btn {
+    border: none;
+    background: transparent;
+    padding: 8px 6px;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-sub);
+    cursor: pointer;
+  }
+
+  .period-pill-btn.active {
+    background: #fff;
+    color: var(--primary);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+  }
+
+  .summary-2col {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .summary-metric-card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 14px;
+  }
+
+  .summary-metric-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-sub);
+    margin-bottom: 6px;
+  }
+
+  .summary-metric-big {
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+
+  .summary-metric-sub {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-sub);
+  }
+
+  .chart-card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    padding: 18px 16px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .chart-card-title {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .chart-card-desc {
+    font-size: 12px;
+    color: var(--text-sub);
+    margin-top: 2px;
+    margin-bottom: 14px;
+  }
+
+  .chart-canvas-wrap {
+    position: relative;
+    height: 230px;
+    width: 100%;
+  }
+
+  .donut-center-wrap {
+    position: relative;
+    width: 210px;
+    height: 210px;
+    margin: 10px auto 18px;
+  }
+
+  .donut-center-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    text-align: center;
+  }
+
+  .donut-center-label {
+    font-size: 12px;
+    color: var(--text-sub);
+    font-weight: 600;
+  }
+
+  .donut-center-val {
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--text);
+  }
+
+  .category-progress-row {
+    margin-bottom: 12px;
+  }
+
+  .category-progress-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 5px;
+  }
+
+  .category-progress-track {
+    width: 100%;
+    height: 7px;
+    background: #f1f5f9;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  .category-progress-fill {
+    height: 100%;
+    border-radius: 999px;
+  }
+
+  .history-table-wrap {
+    overflow-x: auto;
+  }
+
+  .history-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+  }
+
+  .history-table th {
+    text-align: left;
+    padding: 10px 8px;
+    color: var(--text-sub);
+    font-weight: 700;
+    border-bottom: 1px solid var(--border);
+    background: #f9fafb;
+  }
+
+  .history-table td {
+    padding: 11px 8px;
+    border-bottom: 1px solid var(--border-soft);
+    vertical-align: middle;
+  }
+
+  .status-done-pill {
+    background: var(--primary-soft);
+    color: var(--primary);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.52);
+    backdrop-filter: blur(2px);
+    z-index: 1000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+  }
+
+  .modal-backdrop.open {
+    display: flex;
+  }
+
+  .modal-card {
+    background: #fff;
+    width: 100%;
+    max-width: 480px;
+    max-height: 90vh;
+    overflow-y: auto;
+    border-radius: 24px;
+    box-shadow: var(--shadow-lg);
+    padding: 20px;
+  }
+
+  .modal-header-box {
+    background: var(--primary-soft);
+    border-radius: 18px;
+    padding: 16px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .modal-header-left {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .modal-header-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+    background: var(--primary);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+
+  .modal-title {
+    font-size: 17px;
+    font-weight: 800;
+    color: var(--text);
+  }
+
+  .modal-desc {
+    font-size: 12px;
+    color: var(--text-sub);
+    margin-top: 3px;
+  }
+
+  .btn-close-x {
+    border: none;
+    background: transparent;
+    color: var(--text-sub);
+    font-size: 22px;
+    line-height: 1;
+    cursor: pointer;
+    padding: 2px 6px;
+  }
+
+  .add-user-box {
+    border: 1px solid var(--border);
+    background: #f9fafb;
+    border-radius: 18px;
+    padding: 15px;
+    margin-bottom: 16px;
+  }
+
+  .add-user-title {
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--text);
+    margin-bottom: 10px;
+  }
+
+  .btn-add-user-indigo {
+    width: 100%;
+    background: var(--primary);
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    padding: 11px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .perm-section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12.5px;
+    font-weight: 800;
+    color: var(--text);
+    margin-bottom: 10px;
+  }
+
+  .user-perm-card {
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 13px;
+    margin-bottom: 10px;
+    background: #fff;
+  }
+
+  .user-perm-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+
+  .badge-current-user {
+    background: var(--primary);
+    color: #fff;
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+
+  .btn-remove-user {
+    border: none;
+    background: var(--red-soft);
+    color: var(--red);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 7px;
+    cursor: pointer;
+  }
+
+  .perm-check-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 8px;
+  }
+
+  .perm-check-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-sub);
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    padding: 4px 9px;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+
+  .modal-footer-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 16px;
+  }
+
+  .btn-save-dark {
+    background: #111827;
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    padding: 10px 20px;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .toast-banner {
+    position: fixed;
+    bottom: 22px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: #111827;
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.22s ease;
+    z-index: 2000;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+  }
+
+  .toast-banner.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 28px 14px;
+    color: var(--text-muted);
+    font-size: 13px;
+  }
+</style>
+</head>
+<body>
+
+<div class="app-shell">
+  <!-- Top App Header -->
+  <header class="top-header-card">
+    <div class="brand-row">
+      <div class="brand-left">
+        <div class="brand-icon">📝</div>
+        <div>
+          <div class="brand-title">하루로그 &amp; 스마트 가계부</div>
+          <div class="brand-subtitle">일상 기록 · 식단 · 운동 · 가계부 통합 관리</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="user-control-bar">
+      <div class="user-dot-wrap">
+        <span class="color-dot" id="activeUserDot" style="background:#4f46e5;"></span>
+        <select class="select-pill" id="activeUserSelect" aria-label="현재 접속 사용자 선택"></select>
+      </div>
+
+      <select class="select-pill" id="viewScopeSelect" aria-label="기록 열람 범위 선택">
+        <option value="mine">👁 내 기록만 보기 (나)</option>
+        <option value="permitted">👥 허용된 기록 함께 보기</option>
+        <option value="all">🌐 전체 공개 기록 보기</option>
+      </select>
+
+      <button type="button" class="btn-user-auth" id="openUserModalBtn">
+        <span>👥</span>
+        <span>사용자·권한</span>
+        <span class="badge-count" id="userCountBadge">1/8</span>
+      </button>
+
+      <button type="button" class="btn-icon-square" id="resetDemoBtn" title="샘플 데이터 초기화">↻</button>
+    </div>
+  </header>
+
+  <!-- Primary View Switcher -->
+  <nav class="main-mode-switch" aria-label="메인 화면 전환">
+    <button type="button" class="mode-tab-btn active" id="modeTodayBtn" data-mode="today">
+      <span>📅</span>
+      <span>오늘의 기록 &amp; 가계부</span>
+    </button>
+    <button type="button" class="mode-tab-btn" id="modeStatsBtn" data-mode="stats">
+      <span>📊</span>
+      <span>통계 그래프 &amp; 리포트</span>
+    </button>
+  </nav>
+
+  <!-- Date Selector Bar -->
+  <div class="date-nav-card">
+    <div class="date-nav-group">
+      <button type="button" class="date-arrow-btn" id="prevDayBtn" aria-label="이전 날짜">‹</button>
+      <label class="date-picker-trigger" id="datePickerTrigger">
+        <span id="formattedDateLabel">2026. 12. 04</span>
+        <span style="font-size:11px; color:var(--text-sub);">⌄</span>
+        <input type="date" id="dateInput" value="2026-12-04" />
+      </label>
+      <button type="button" class="date-arrow-btn" id="nextDayBtn" aria-label="다음 날짜">›</button>
+    </div>
+    <button type="button" class="btn-today" id="goTodayBtn">오늘</button>
+  </div>
+
+  <!-- ================= VIEW 1: 오늘의 기록 & 가계부 ================= -->
+  <main id="todayViewContainer">
+    <div class="sub-tabs-bar">
+      <button type="button" class="sub-tab-btn active" id="subTabDailyBtn" data-subtab="daily">
+        <span>🍽️</span>
+        <span>식단·운동·일기</span>
+      </button>
+      <button type="button" class="sub-tab-btn" id="subTabLedgerBtn" data-subtab="ledger">
+        <span>💰</span>
+        <span>스마트 가계부</span>
+      </button>
+    </div>
+
+    <div class="today-body-panel">
+      <!-- Sub-tab A: 분리된 식단 · 운동 · 일기 -->
+      <div id="subTabDailyContent">
+        <!-- 4 KPI Cards -->
+        <div class="kpi-grid-2x2">
+          <div class="kpi-card">
+            <div class="kpi-icon-box" style="background:var(--orange-soft); color:var(--orange);">🍴</div>
+            <div>
+              <div class="kpi-label">오늘 식단 식비</div>
+              <div class="kpi-val-orange" id="kpiMealCost">29,900원</div>
+            </div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-icon-box" style="background:var(--red-soft); color:var(--red);">↘</div>
+            <div>
+              <div class="kpi-label">오늘 총 지출</div>
+              <div class="kpi-val-red" id="kpiTotalExpense">33,000원</div>
+            </div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-icon-box" style="background:var(--green-soft); color:var(--green);">↗</div>
+            <div>
+              <div class="kpi-label">오늘 총 수입</div>
+              <div class="kpi-val-green" id="kpiTotalIncome">0원</div>
+            </div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-icon-box" style="background:var(--blue-soft); color:var(--blue);">🏋️</div>
+            <div>
+              <div class="kpi-label">오늘 운동 시간</div>
+              <div class="kpi-val-blue" id="kpiWorkoutMin">50분</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 1. 분리된 오늘의 식단 및 식비 기록 -->
+        <section class="entry-module-card meal-module" aria-label="오늘의 식단 및 식비 기록">
+          <div class="module-head">
+            <div class="module-head-left">
+              <div class="module-icon" style="background:var(--orange-soft); color:var(--orange);">🍽️</div>
+              <div>
+                <div class="module-title">오늘의 식단 및 식비 기록</div>
+                <div class="module-sub">아침·점심·저녁·간식&amp;음료 항목별 금액 입력 후 가계부 식비로 자동 연동됩니다</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="meal-slots-grid">
+            <!-- 아침식사 -->
+            <div class="meal-slot-box">
+              <div class="meal-slot-title"><span>🌅 아침식사</span><span>식비 (원)</span></div>
+              <div class="meal-slot-inputs">
+                <input type="text" class="form-control" id="mealBreakfastMenu" placeholder="메뉴 (예: 그릭요거트, 블루베리)" />
+                <input type="number" class="form-control" id="mealBreakfastAmt" placeholder="금액 (예: 4500)" min="0" step="100" />
+              </div>
+            </div>
+
+            <!-- 점심식사 -->
+            <div class="meal-slot-box">
+              <div class="meal-slot-title"><span>☀️ 점심식사</span><span>식비 (원)</span></div>
+              <div class="meal-slot-inputs">
+                <input type="text" class="form-control" id="mealLunchMenu" placeholder="메뉴 (예: 제육볶음 정식)" />
+                <input type="number" class="form-control" id="mealLunchAmt" placeholder="금액 (예: 9500)" min="0" step="100" />
+              </div>
+            </div>
+
+            <!-- 저녁식사 -->
+            <div class="meal-slot-box">
+              <div class="meal-slot-title"><span>🌙 저녁식사</span><span>식비 (원)</span></div>
+              <div class="meal-slot-inputs">
+                <input type="text" class="form-control" id="mealDinnerMenu" placeholder="메뉴 (예: 연어덮밥, 된장국)" />
+                <input type="number" class="form-control" id="mealDinnerAmt" placeholder="금액 (예: 15900)" min="0" step="100" />
+              </div>
+            </div>
+
+            <!-- 간식&음료 -->
+            <div class="meal-slot-box">
+              <div class="meal-slot-title"><span>☕ 간식&amp;음료</span><span>식비 (원)</span></div>
+              <div class="meal-slot-inputs">
+                <input type="text" class="form-control" id="mealSnackMenu" placeholder="메뉴 (예: 아메리카노, 쿠키)" />
+                <input type="number" class="form-control" id="mealSnackAmt" placeholder="금액 (예: 4500)" min="0" step="100" />
+              </div>
+            </div>
+          </div>
+
+          <button type="button" class="btn-save-meal" id="saveMealsBtn">
+            <span>🍽️</span>
+            <span>식단저장 (가계부 식비 자동연동)</span>
+          </button>
+        </section>
+
+        <!-- 2. 분리된 운동기록 항목 -->
+        <section class="entry-module-card workout-module" aria-label="운동기록">
+          <div class="module-head">
+            <div class="module-head-left">
+              <div class="module-icon" style="background:var(--blue-soft); color:var(--blue);">💪</div>
+              <div>
+                <div class="module-title">운동기록</div>
+                <div class="module-sub">운동종목을 선택하거나 새 종목을 추가하고 운동 시간(분)을 기록하세요</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="sport-chips-wrap" id="sportChipsContainer"></div>
+
+          <div class="custom-sport-inline" id="customSportForm">
+            <input type="text" class="form-control" id="newSportNameInput" placeholder="새 운동종목 입력 (예: 테니스, 요가)" maxlength="16" style="flex:1;" />
+            <button type="button" class="btn-save-workout" id="confirmAddSportBtn">종목 추가</button>
+          </div>
+
+          <div class="form-row-2" style="margin-bottom:10px;">
+            <div>
+              <label class="form-label" for="workoutMinutesInput">운동 시간 (분)</label>
+              <input type="number" class="form-control" id="workoutMinutesInput" placeholder="예: 40" min="1" />
+            </div>
+            <div>
+              <label class="form-label" for="workoutMemoInput">운동 메모 (선택)</label>
+              <input type="text" class="form-control" id="workoutMemoInput" placeholder="예: 3km 완주, 인터벌 훈련" />
+            </div>
+          </div>
+
+          <div style="display:flex; justify-content:flex-end;">
+            <button type="button" class="btn-save-workout" id="saveWorkoutBtn">+ 운동기록 저장</button>
+          </div>
+        </section>
+
+        <!-- 3. 분리된 오늘의 한줄 일기 & 기분 아이콘 -->
+        <section class="entry-module-card diary-module" aria-label="오늘의 한줄 일기">
+          <div class="module-head">
+            <div class="module-head-left">
+              <div class="module-icon" style="background:var(--purple-soft); color:var(--purple);">📖</div>
+              <div>
+                <div class="module-title">오늘의 한줄 일기</div>
+                <div class="module-sub">오늘의 기분 아이콘을 선택하고 한 줄 기록을 남겨보세요</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-label">오늘의 기분 선택</div>
+          <div class="mood-picker-row" id="moodPickerRow">
+            <button type="button" class="mood-btn active" data-mood="😊">😊 행복</button>
+            <button type="button" class="mood-btn" data-mood="🤩">🤩 신남</button>
+            <button type="button" class="mood-btn" data-mood="😌">😌 평온</button>
+            <button type="button" class="mood-btn" data-mood="🥲">🥲 아쉬움</button>
+            <button type="button" class="mood-btn" data-mood="😴">😴 피곤</button>
+            <button type="button" class="mood-btn" data-mood="😡">😡 화남</button>
+          </div>
+
+          <div style="display:flex; gap:8px;">
+            <input type="text" class="form-control" id="oneLineDiaryInput" placeholder="오늘 하루를 한 줄로 기록해보세요" style="flex:1;" />
+            <button type="button" class="btn-save-diary" id="saveDiaryBtn">일기 저장</button>
+          </div>
+        </section>
+      </div>
+
+      <!-- Sub-tab B: 스마트 가계부 -->
+      <div id="subTabLedgerContent" style="display:none;">
+        <div class="input-box-card">
+          <div class="input-box-header">
+            <div class="input-box-badge">👛</div>
+            <div>
+              <div style="font-size:15px; font-weight:800;">스마트 가계부 입력</div>
+              <div style="font-size:12px; color:var(--text-sub);">세분화된 수입·지출 항목을 선택하거나 새 항목을 직접 추가할 수 있습니다</div>
+            </div>
+          </div>
+
+          <div class="form-row-2">
+            <div>
+              <label class="form-label">구분</label>
+              <div class="seg-toggle-2">
+                <button type="button" class="seg-toggle-btn active-expense" id="typeExpenseBtn" data-type="expense">지출 (-)</button>
+                <button type="button" class="seg-toggle-btn" id="typeIncomeBtn" data-type="income">수입 (+)</button>
+              </div>
+            </div>
+            <div>
+              <div class="label-with-action">
+                <label class="form-label" for="ledgerCategorySelect" style="margin-bottom:0;">세분화 항목</label>
+                <button type="button" class="btn-inline-add-cat" id="toggleAddLedgerCatBtn">+ 항목 추가</button>
+              </div>
+              <select class="form-control" id="ledgerCategorySelect"></select>
+              <div class="custom-cat-box" id="customLedgerCatBox">
+                <input type="text" class="form-control" id="newLedgerCatInput" placeholder="새 항목명 (예: 반려동물, 통신비)" maxlength="18" style="flex:1;" />
+                <button type="button" class="btn-save-custom-cat" id="confirmAddLedgerCatBtn">추가</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-row-2">
+            <div>
+              <label class="form-label" for="ledgerDescInput">내용</label>
+              <input type="text" class="form-control" id="ledgerDescInput" placeholder="예: 마트 장보기, 월급 입금, 통신요금" />
+            </div>
+            <div>
+              <label class="form-label" for="ledgerAmountInput">금액 (원)</label>
+              <input type="number" class="form-control" id="ledgerAmountInput" placeholder="예: 15000" min="0" step="100" />
+            </div>
+          </div>
+
+          <button type="button" class="btn-add-ledger-green" id="addLedgerSubmitBtn">
+            <span>⊕</span>
+            <span>가계부 내역 추가</span>
+          </button>
+        </div>
+
+        <div class="ledger-summary-3">
+          <div class="ledger-stat-box">
+            <div class="ledger-stat-title">선택일 수입</div>
+            <div class="ledger-stat-amount" style="color:var(--green);" id="dayIncomeVal">0원</div>
+          </div>
+          <div class="ledger-stat-box">
+            <div class="ledger-stat-title">선택일 총 지출</div>
+            <div class="ledger-stat-amount" style="color:var(--red);" id="dayExpenseVal">33,000원</div>
+            <div class="ledger-stat-sub" id="dayMealSyncVal">식단·간식 연동: 29,900원</div>
+          </div>
+          <div class="ledger-stat-box">
+            <div class="ledger-stat-title">잔액 (수입-지출)</div>
+            <div class="ledger-stat-amount" style="color:var(--red);" id="dayBalanceVal">-33,000원</div>
+          </div>
+        </div>
+
+        <div style="border:1px solid var(--border); border-radius:var(--radius-lg); padding:14px;">
+          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
+            <div style="font-size:14px; font-weight:800; display:flex; align-items:center; gap:6px;">
+              <span>💲</span>
+              <span>가계부 상세 내역 (식단 연동 포함)</span>
+            </div>
+            <span class="pill-tag-gray" id="ledgerScopeBadge">내 기록</span>
+          </div>
+          <div id="dayLedgerDetailList"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent Record Timeline Card (아침, 점심, 저녁, 간식, 운동, 한줄일기, 수입, 지출 순) -->
+    <section class="section-card accent-indigo">
+      <div class="section-head-row">
+        <div class="section-head-left">
+          <div class="section-icon-circle">🕒</div>
+          <div>
+            <div class="section-title">
+              <span>최근 기록 타임라인</span>
+              <span class="pill-tag-gray" id="timelineScopeBadge">내 기록</span>
+            </div>
+            <div class="section-desc">아침·점심·저녁·간식·운동·한줄일기·수입·지출 순서로 정리된 기록 타임라인입니다</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="filter-chips-bar" id="timelineFilterBar">
+        <button type="button" class="filter-chip active" data-filter="all">전체</button>
+        <button type="button" class="filter-chip" data-filter="breakfast">🌅 아침</button>
+        <button type="button" class="filter-chip" data-filter="lunch">☀️ 점심</button>
+        <button type="button" class="filter-chip" data-filter="dinner">🌙 저녁</button>
+        <button type="button" class="filter-chip" data-filter="snack">☕ 간식</button>
+        <button type="button" class="filter-chip" data-filter="workout">💪 운동</button>
+        <button type="button" class="filter-chip" data-filter="diary">📖 한줄일기</button>
+        <button type="button" class="filter-chip" data-filter="income">↗ 수입</button>
+        <button type="button" class="filter-chip" data-filter="expense">↘ 지출</button>
+      </div>
+
+      <div class="timeline-list" id="timelineListContainer"></div>
+    </section>
+  </main>
+
+  <!-- ================= VIEW 2: 통계 그래프 & 리포트 ================= -->
+  <section id="statsViewContainer" style="display:none;">
+    <div class="section-card accent-indigo">
+      <div class="section-head-row">
+        <div class="section-head-left">
+          <div class="section-icon-circle" style="background:#f3e8ff; color:#7e22ce;">◔</div>
+          <div>
+            <div class="section-title">주간·월간 통합 통계 그래프</div>
+            <div class="section-desc" id="statsRangeDesc">선택한 기준일(2026-11-28 ~ 2026-12-04) 기준 기록 분석 (내 기록)</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="period-pills-bar" id="periodPillsBar">
+        <button type="button" class="period-pill-btn active" data-period="7d">최근 7일 (주간)</button>
+        <button type="button" class="period-pill-btn" data-period="14d">최근 14일</button>
+        <button type="button" class="period-pill-btn" data-period="month">이번 달 (월간)</button>
+      </div>
+
+      <div class="summary-2col">
+        <div class="summary-metric-card">
+          <div class="summary-metric-top">
+            <span>기간 총 지출 (식비+일반)</span>
+            <span style="color:var(--red);">💳</span>
+          </div>
+          <div class="summary-metric-big" id="statsTotalExpense">244,000원</div>
+          <div class="summary-metric-sub" id="statsExpenseBreakdown">식비 178,700원 · 일반 65,300원</div>
+        </div>
+        <div class="summary-metric-card">
+          <div class="summary-metric-top">
+            <span>일평균 식비 &amp; 수입</span>
+            <span style="color:var(--orange);">🍴</span>
+          </div>
+          <div class="summary-metric-big" style="color:var(--orange);" id="statsAvgMeal">25,529원 / 일</div>
+          <div class="summary-metric-sub" style="color:var(--green);" id="statsPeriodIncome">기간 수입: 150,000원</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-card-title">
+        <span style="color:var(--primary);">📊</span>
+        <span>일별 식비 및 일반 지출 추이</span>
+      </div>
+      <div class="chart-card-desc">막대에 마우스를 올리면 일자별 상세 금액을 확인할 수 있습니다</div>
+      <div style="display:flex; gap:14px; font-size:12px; font-weight:700; margin-bottom:10px;">
+        <span style="display:inline-flex; align-items:center; gap:5px; color:var(--orange);">
+          <span style="width:10px; height:10px; border-radius:2px; background:#f97316; display:inline-block;"></span>식단·식비
+        </span>
+        <span style="display:inline-flex; align-items:center; gap:5px; color:var(--green);">
+          <span style="width:10px; height:10px; border-radius:2px; background:#16a34a; display:inline-block;"></span>일반 지출
+        </span>
+      </div>
+      <div class="chart-canvas-wrap">
+        <canvas id="dailyExpenseBarChart"></canvas>
+      </div>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-card-title">
+        <span style="color:var(--primary);">◔</span>
+        <span>카테고리별 지출 비중</span>
+      </div>
+      <div class="chart-card-desc">아침/점심/저녁/간식 및 세분화 항목별 지출 비율</div>
+      <div class="donut-center-wrap">
+        <canvas id="categoryDonutChart"></canvas>
+        <div class="donut-center-overlay">
+          <div class="donut-center-label">총 지출</div>
+          <div class="donut-center-val" id="donutCenterTotal">24만원</div>
+        </div>
+      </div>
+      <div id="categoryBreakdownBars"></div>
+    </div>
+
+    <div class="chart-card">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:4px;">
+        <div class="chart-card-title">
+          <span style="color:var(--blue);">📈</span>
+          <span>일별 운동 시간(분) 추이 그래프</span>
+        </div>
+        <span style="font-size:12px; font-weight:700; color:var(--blue);">● 운동 시간 (분)</span>
+      </div>
+      <div class="chart-card-desc">일별 운동 시간 변화 및 수행 종목 요약</div>
+      <div class="chart-canvas-wrap">
+        <canvas id="workoutLineChart"></canvas>
+      </div>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-card-title" style="margin-bottom:10px;">
+        <span>📋</span>
+        <span>일자별 기록 요약표</span>
+      </div>
+      <div class="history-table-wrap">
+        <table class="history-table">
+          <thead>
+            <tr>
+              <th>날짜</th>
+              <th>식단 식비</th>
+              <th>일반 지출</th>
+              <th>총 지출</th>
+              <th>운동</th>
+              <th>상태</th>
+            </tr>
+          </thead>
+          <tbody id="statsHistoryTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ================= MODAL: 사용자 관리 및 기록 열람 권한 설정 ================= -->
+<div class="modal-backdrop" id="userAuthModal" role="dialog" aria-modal="true" aria-labelledby="userModalTitle">
+  <div class="modal-card">
+    <div class="modal-header-box">
+      <div class="modal-header-left">
+        <div class="modal-header-icon">👥</div>
+        <div>
+          <div class="modal-title" id="userModalTitle">사용자 관리 및 기록 열람 권한 설정</div>
+          <div class="modal-desc">최대 8명까지 사용자를 추가하고 다른 사람 기록 볼 수 있는 권한을 부여할 수 있습니다.</div>
+        </div>
+      </div>
+      <button type="button" class="btn-close-x" id="closeUserModalBtn" aria-label="닫기">×</button>
+    </div>
+
+    <div class="add-user-box">
+      <div class="add-user-title" id="addUserBoxTitle">새 사용자 추가 (1/8명)</div>
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <input type="text" class="form-control" id="newUserNameInput" placeholder="이름 또는 닉네임 (예: 엄마, 아빠, 민수)" maxlength="16" />
+        <select class="form-control" id="newUserColorSelect">
+          <option value="#4f46e5">인디고 (파랑)</option>
+          <option value="#16a34a">에메랄드 (초록)</option>
+          <option value="#ea580c">코랄 (주황)</option>
+          <option value="#0284c7">스카이 (하늘)</option>
+          <option value="#9333ea">바이올렛 (보라)</option>
+          <option value="#e11d48">로즈 (핑크)</option>
+        </select>
+      </div>
+      <button type="button" class="btn-add-user-indigo" id="addNewUserBtn">
+        <span>👤+</span>
+        <span>추가하기</span>
+      </button>
+    </div>
+
+    <div class="perm-section-header">
+      <span>🛡️ 사용자 목록 및 다른 사람 기록 볼 수 있는 권한 부여</span>
+      <span style="font-size:11px; color:var(--text-sub); font-weight:600;">체크된 사용자에게 내 기록 열람 허용</span>
+    </div>
+
+    <div id="modalUserPermissionList"></div>
+
+    <div class="modal-footer-actions">
+      <button type="button" class="btn-save-dark" id="saveUserPermissionsBtn">설정 완료</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-banner" id="toastBanner"></div>
+
+<script>
+(function () {
+  const STORAGE_KEY = "harulog_smart_ledger_state_v3";
+  const MAX_USERS = 8;
+
+  const DEFAULT_EXPENSE_CATS = [
+    "식비(장보기/외식)",
+    "카페/간식/음료",
+    "교통/대중교통/택시",
+    "주거/관리비/공과금",
+    "통신/인터넷/구독",
+    "쇼핑/의류/생활용품",
+    "의료/약국/건강",
+    "운동/취미/여가",
+    "경조사/선물/모임",
+    "교육/도서/자기계발",
+    "기타 지출"
+  ];
+
+  const DEFAULT_INCOME_CATS = [
+    "급여/월급/주급",
+    "상여/보너스/성과급",
+    "부업/프리랜서/용역",
+    "용돈/선물수입",
+    "이자/배당/투자수익",
+    "중고거래/환급/캐시백",
+    "기타 수입"
+  ];
+
+  // Timeline order priority: 아침(1), 점심(2), 저녁(3), 간식(4), 운동(5), 한줄일기(6), 수입(7), 지출(8)
+  function getEntryOrderRank(entry) {
+    if (entry.kind === "meal") {
+      if (entry.slot === "아침") return 1;
+      if (entry.slot === "점심") return 2;
+      if (entry.slot === "저녁") return 3;
+      return 4;
+    }
+    if (entry.kind === "workout") return 5;
+    if (entry.kind === "diary") return 6;
+    if (entry.kind === "ledger") {
+      return entry.txType === "income" ? 7 : 8;
+    }
+    return 9;
+  }
+
+  function getEntryFilterKey(entry) {
+    if (entry.kind === "meal") {
+      if (entry.slot === "아침") return "breakfast";
+      if (entry.slot === "점심") return "lunch";
+      if (entry.slot === "저녁") return "dinner";
+      return "snack";
+    }
+    if (entry.kind === "workout") return "workout";
+    if (entry.kind === "diary") return "diary";
+    if (entry.kind === "ledger") {
+      return entry.txType === "income" ? "income" : "expense";
+    }
+    return "all";
+  }
+
+  function getDefaultState() {
+    return {
+      currentDate: "2026-12-04",
+      mainMode: "today",
+      todaySubTab: "daily",
+      currentTxType: "expense",
+      timelineFilter: "all",
+      statsPeriod: "7d",
+      viewScope: "mine",
+      activeUserId: "u-me",
+      selectedSport: "수영",
+      selectedMood: "😊",
+      sportsList: ["수영", "휘트니스", "걷기", "러닝", "자전거"],
+      ledgerCategories: {
+        expense: [...DEFAULT_EXPENSE_CATS],
+        income: [...DEFAULT_INCOME_CATS]
+      },
+      users: [
+        {
+          id: "u-me",
+          name: "나",
+          color: "#4f46e5",
+          allowedViewerIds: []
+        }
+      ],
+      entries: [
+        // 2026-12-04
+        { id: "e-101", date: "2026-12-04", userId: "u-me", kind: "meal", slot: "아침", title: "그릭요거트, 블루베리", amount: 4500, isAutoMealSync: true },
+        { id: "e-102", date: "2026-12-04", userId: "u-me", kind: "meal", slot: "점심", title: "제육볶음 정식", amount: 9500, isAutoMealSync: true },
+        { id: "e-103", date: "2026-12-04", userId: "u-me", kind: "meal", slot: "저녁", title: "연어덮밥, 된장국", amount: 15900, isAutoMealSync: true },
+        { id: "e-104", date: "2026-12-04", userId: "u-me", kind: "ledger", txType: "expense", category: "교통/대중교통/택시", title: "버스 환승 교통비", amount: 3100, isAutoMealSync: false },
+        { id: "e-105", date: "2026-12-04", userId: "u-me", kind: "workout", sport: "자전거", title: "자전거 (50분) · 실내 사이클 완주", minutes: 50 },
+        { id: "e-106", date: "2026-12-04", userId: "u-me", kind: "diary", mood: "😊", title: "점심 제육볶음 맛있었고 저녁 산책하며 하루 마무리." },
+
+        // 2026-12-03
+        { id: "e-201", date: "2026-12-03", userId: "u-me", kind: "meal", slot: "점심", title: "소고기 쌀국수", amount: 11800, isAutoMealSync: true },
+        { id: "e-202", date: "2026-12-03", userId: "u-me", kind: "meal", slot: "저녁", title: "닭가슴살 볶음밥", amount: 10500, isAutoMealSync: true },
+        { id: "e-203", date: "2026-12-03", userId: "u-me", kind: "meal", slot: "간식&음료", title: "아메리카노 & 베이글", amount: 12500, isAutoMealSync: true },
+        { id: "e-204", date: "2026-12-03", userId: "u-me", kind: "workout", sport: "러닝", title: "러닝 (35분) · 가벼운 조깅", minutes: 35 },
+
+        // 2026-12-02
+        { id: "e-301", date: "2026-12-02", userId: "u-me", kind: "meal", slot: "점심", title: "김치찌개 백반", amount: 9900, isAutoMealSync: true },
+        { id: "e-302", date: "2026-12-02", userId: "u-me", kind: "meal", slot: "저녁", title: "불고기 전골", amount: 17000, isAutoMealSync: true },
+        { id: "e-303", date: "2026-12-02", userId: "u-me", kind: "ledger", txType: "expense", category: "쇼핑/의류/생활용품", title: "주방 키친타월 및 수세미", amount: 16200, isAutoMealSync: false },
+        { id: "e-304", date: "2026-12-02", userId: "u-me", kind: "workout", sport: "휘트니스", title: "휘트니스 (60분) · 근력 운동 루틴", minutes: 60 },
+
+        // 2026-12-01
+        { id: "e-401", date: "2026-12-01", userId: "u-me", kind: "meal", slot: "점심", title: "카레 우동 세트", amount: 11000, isAutoMealSync: true },
+        { id: "e-402", date: "2026-12-01", userId: "u-me", kind: "meal", slot: "저녁", title: "삼겹살 구이 & 야채", amount: 18000, isAutoMealSync: true },
+        { id: "e-403", date: "2026-12-01", userId: "u-me", kind: "ledger", txType: "expense", category: "교통/대중교통/택시", title: "지하철 이동", amount: 2900, isAutoMealSync: false },
+        { id: "e-404", date: "2026-12-01", userId: "u-me", kind: "ledger", txType: "income", category: "중고거래/환급/캐시백", title: "중고 도서 판매 수입", amount: 150000, isAutoMealSync: false },
+        { id: "e-405", date: "2026-12-01", userId: "u-me", kind: "workout", sport: "걷기", title: "걷기 (45분) · 저녁 산책", minutes: 45 },
+
+        // 2026-11-30
+        { id: "e-501", date: "2026-11-30", userId: "u-me", kind: "meal", slot: "점심", title: "비빔국수 & 만두", amount: 9800, isAutoMealSync: true },
+        { id: "e-502", date: "2026-11-30", userId: "u-me", kind: "meal", slot: "저녁", title: "치킨 샐러드 & 스프", amount: 13500, isAutoMealSync: true },
+        { id: "e-503", date: "2026-11-30", userId: "u-me", kind: "ledger", txType: "expense", category: "의료/약국/건강", title: "프로틴 파우더 보충", amount: 18000, isAutoMealSync: false },
+        { id: "e-504", date: "2026-11-30", userId: "u-me", kind: "workout", sport: "걷기", title: "걷기 (40분) · 빠르게 걷기", minutes: 40 },
+
+        // 2026-11-29
+        { id: "e-601", date: "2026-11-29", userId: "u-me", kind: "meal", slot: "아침", title: "바나나 스무디", amount: 4500, isAutoMealSync: true },
+        { id: "e-602", date: "2026-11-29", userId: "u-me", kind: "meal", slot: "점심", title: "돈까스 정식", amount: 9500, isAutoMealSync: true },
+        { id: "e-603", date: "2026-11-29", userId: "u-me", kind: "meal", slot: "저녁", title: "두부김치 & 계란말이", amount: 8500, isAutoMealSync: true },
+        { id: "e-604", date: "2026-11-29", userId: "u-me", kind: "ledger", txType: "expense", category: "쇼핑/의류/생활용품", title: "세탁세제 및 생활용품", amount: 9800, isAutoMealSync: false },
+        { id: "e-605", date: "2026-11-29", userId: "u-me", kind: "workout", sport: "수영", title: "수영 (50분) · 자유형 레슨", minutes: 50 },
+        { id: "e-606", date: "2026-11-29", userId: "u-me", kind: "diary", mood: "😌", title: "주말 장보기와 세탁 완료. 컨디션 양호!" }
+      ]
+    };
+  }
+
+  let state = loadState();
+  let barChartInstance = null;
+  let donutChartInstance = null;
+  let lineChartInstance = null;
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.users) && Array.isArray(parsed.entries)) {
+          const def = getDefaultState();
+          return {
+            ...def,
+            ...parsed,
+            ledgerCategories: {
+              expense: Array.isArray(parsed.ledgerCategories?.expense) ? parsed.ledgerCategories.expense : [...DEFAULT_EXPENSE_CATS],
+              income: Array.isArray(parsed.ledgerCategories?.income) ? parsed.ledgerCategories.income : [...DEFAULT_INCOME_CATS]
+            }
+          };
+        }
+      }
+    } catch (err) {
+      console.warn("Storage load error:", err);
+    }
+    const def = getDefaultState();
+    saveState(def);
+    return def;
+  }
+
+  function saveState(nextState = state) {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(nextState));
+    } catch (err) {
+      console.warn("Storage save error:", err);
+    }
+  }
+
+  function showToast(msg) {
+    const el = document.getElementById("toastBanner");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(showToast._timer);
+    showToast._timer = setTimeout(() => el.classList.remove("show"), 2200);
+  }
+
+  function confirmAction(message) {
+    return window.confirm(message);
+  }
+
+  function formatWon(num) {
+    const n = Number(num) || 0;
+    return n.toLocaleString("ko-KR") + "원";
+  }
+
+  function formatDotDate(isoStr) {
+    const [y, m, d] = isoStr.split("-");
+    return `${y}. ${m}. ${d}`;
+  }
+
+  function shiftDate(isoStr, deltaDays) {
+    const [y, m, d] = isoStr.split("-").map(Number);
+    const dt = new Date(Date.UTC(y, m - 1, d + deltaDays));
+    const yy = dt.getUTCFullYear();
+    const mm = String(dt.getUTCMonth() + 1).padStart(2, "0");
+    const dd = String(dt.getUTCDate()).padStart(2, "0");
+    return `${yy}-${mm}-${dd}`;
+  }
+
+  function getDateRangeList(endIso, count) {
+    const list = [];
+    for (let i = count - 1; i >= 0; i--) {
+      list.push(shiftDate(endIso, -i));
+    }
+    return list;
+  }
+
+  function getMonthDatesUpTo(endIso) {
+    const [y, m, d] = endIso.split("-").map(Number);
+    const list = [];
+    for (let day = 1; day <= d; day++) {
+      const mm = String(m).padStart(2, "0");
+      const dd = String(day).padStart(2, "0");
+      list.push(`${y}-${mm}-${dd}`);
+    }
+    return list;
+  }
+
+  function getUserById(userId) {
+    return state.users.find((u) => u.id === userId) || state.users[0];
+  }
+
+  function canViewerSeeEntry(entry) {
+    const viewer = getUserById(state.activeUserId);
+    if (!viewer) return true;
+    if (entry.userId === viewer.id) return true;
+    if (state.viewScope === "mine") return false;
+    if (state.viewScope === "all") return true;
+    const owner = getUserById(entry.userId);
+    return Boolean(owner && Array.isArray(owner.allowedViewerIds) && owner.allowedViewerIds.includes(viewer.id));
+  }
+
+  function getVisibleEntries() {
+    return state.entries.filter(canViewerSeeEntry);
+  }
+
+  function getScopeLabel() {
+    const viewer = getUserById(state.activeUserId);
+    if (state.viewScope === "mine") return `내 기록 (${viewer ? viewer.name : "나"})`;
+    if (state.viewScope === "permitted") return "허용된 기록";
+    return "전체 공개 기록";
+  }
+
+  function deleteEntryWithConfirm(id, labelText = "해당 기록") {
+    const ok = confirmAction(`${labelText}을(를) 정말 삭제하시겠습니까?`);
+    if (!ok) return;
+    state.entries = state.entries.filter((e) => e.id !== id);
+    saveState();
+    renderAll();
+    showToast("기록이 삭제되었습니다.");
+  }
+
+  // ================= RENDER HEADER & SUB-MODULES =================
+  function renderHeader() {
+    const activeUser = getUserById(state.activeUserId);
+    document.getElementById("activeUserDot").style.background = activeUser ? activeUser.color : "#4f46e5";
+
+    const sel = document.getElementById("activeUserSelect");
+    sel.innerHTML = state.users
+      .map((u) => `<option value="${u.id}" ${u.id === state.activeUserId ? "selected" : ""}>${escapeHtml(u.name)}</option>`)
+      .join("");
+
+    const viewScopeSel = document.getElementById("viewScopeSelect");
+    viewScopeSel.value = state.viewScope;
+    const mineOpt = viewScopeSel.querySelector('option[value="mine"]');
+    if (mineOpt && activeUser) {
+      mineOpt.textContent = `👁 내 기록만 보기 (${activeUser.name})`;
+    }
+
+    document.getElementById("userCountBadge").textContent = `${state.users.length}/${MAX_USERS}`;
+
+    document.getElementById("dateInput").value = state.currentDate;
+    document.getElementById("formattedDateLabel").textContent = formatDotDate(state.currentDate);
+
+    const isToday = state.mainMode === "today";
+    document.getElementById("modeTodayBtn").classList.toggle("active", isToday);
+    document.getElementById("modeStatsBtn").classList.toggle("active", !isToday);
+    document.getElementById("todayViewContainer").style.display = isToday ? "block" : "none";
+    document.getElementById("statsViewContainer").style.display = isToday ? "none" : "block";
+
+    const isDailySub = state.todaySubTab === "daily";
+    document.getElementById("subTabDailyBtn").classList.toggle("active", isDailySub);
+    document.getElementById("subTabLedgerBtn").classList.toggle("active", !isDailySub);
+    document.getElementById("subTabDailyContent").style.display = isDailySub ? "block" : "none";
+    document.getElementById("subTabLedgerContent").style.display = isDailySub ? "none" : "block";
+
+    const scopeText = getScopeLabel();
+    document.getElementById("ledgerScopeBadge").textContent = scopeText;
+    document.getElementById("timelineScopeBadge").textContent = scopeText;
+  }
+
+  function renderLedgerCategorySelect() {
+    const txType = state.currentTxType || "expense";
+    const isExp = txType === "expense";
+    document.getElementById("typeExpenseBtn").className = `seg-toggle-btn ${isExp ? "active-expense" : ""}`;
+    document.getElementById("typeIncomeBtn").className = `seg-toggle-btn ${!isExp ? "active-income" : ""}`;
+
+    const cats = state.ledgerCategories[txType] || [];
+    const selectEl = document.getElementById("ledgerCategorySelect");
+    const prevVal = selectEl.value;
+    selectEl.innerHTML = cats
+      .map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`)
+      .join("");
+    if (prevVal && cats.includes(prevVal)) {
+      selectEl.value = prevVal;
+    }
+  }
+
+  function renderSportChips() {
+    const wrap = document.getElementById("sportChipsContainer");
+    const chipsHtml = state.sportsList
+      .map((sport) => {
+        const active = state.selectedSport === sport ? "active" : "";
+        return `<button type="button" class="sport-chip-btn ${active}" data-sport="${escapeHtml(sport)}">${escapeHtml(sport)}</button>`;
+      })
+      .join("");
+
+    wrap.innerHTML =
+      chipsHtml +
+      `<button type="button" class="btn-add-sport-dashed" id="toggleCustomSportBtn">+ 종목 추가</button>`;
+
+    wrap.querySelectorAll("[data-sport]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.selectedSport = btn.getAttribute("data-sport");
+        saveState();
+        renderSportChips();
+      });
+    });
+
+    document.getElementById("toggleCustomSportBtn").addEventListener("click", () => {
+      const box = document.getElementById("customSportForm");
+      box.classList.toggle("open");
+      if (box.classList.contains("open")) {
+        document.getElementById("newSportNameInput").focus();
+      }
+    });
+  }
+
+  function renderMoodButtons() {
+    document.querySelectorAll("#moodPickerRow .mood-btn").forEach((btn) => {
+      btn.classList.toggle("active", btn.getAttribute("data-mood") === state.selectedMood);
+    });
+  }
+
+  // ================= COMPUTE & RENDER TODAY VIEW =================
+  function computeDayStats(dateStr, visibleEntries) {
+    const dayEntries = visibleEntries.filter((e) => e.date === dateStr);
+    let mealCost = 0;
+    let generalExpense = 0;
+    let income = 0;
+    let workoutMin = 0;
+
+    dayEntries.forEach((e) => {
+      if (e.kind === "meal") {
+        mealCost += Number(e.amount) || 0;
+      } else if (e.kind === "ledger") {
+        if (e.txType === "income") {
+          income += Number(e.amount) || 0;
+        } else {
+          generalExpense += Number(e.amount) || 0;
+        }
+      } else if (e.kind === "workout") {
+        workoutMin += Number(e.minutes) || 0;
+      }
+    });
+
+    const totalExpense = mealCost + generalExpense;
+    const balance = income - totalExpense;
+    return { mealCost, generalExpense, totalExpense, income, workoutMin, balance, dayEntries };
+  }
+
+  function renderTodayView() {
+    const visible = getVisibleEntries();
+    const stats = computeDayStats(state.currentDate, visible);
+
+    document.getElementById("kpiMealCost").textContent = formatWon(stats.mealCost);
+    document.getElementById("kpiTotalExpense").textContent = formatWon(stats.totalExpense);
+    document.getElementById("kpiTotalIncome").textContent = formatWon(stats.income);
+    document.getElementById("kpiWorkoutMin").textContent = `${stats.workoutMin}분`;
+
+    document.getElementById("dayIncomeVal").textContent = formatWon(stats.income);
+    document.getElementById("dayExpenseVal").textContent = formatWon(stats.totalExpense);
+    document.getElementById("dayMealSyncVal").textContent = `식단·간식 연동: ${formatWon(stats.mealCost)}`;
+    const balEl = document.getElementById("dayBalanceVal");
+    balEl.textContent = formatWon(stats.balance);
+    balEl.style.color = stats.balance >= 0 ? "var(--green)" : "var(--red)";
+
+    const ledgerItems = stats.dayEntries.filter((e) => e.kind === "meal" || e.kind === "ledger");
+    const detailListEl = document.getElementById("dayLedgerDetailList");
+
+    if (ledgerItems.length === 0) {
+      detailListEl.innerHTML = `<div class="empty-state">선택한 날짜(${state.currentDate})에 등록된 가계부·식단 내역이 없습니다.</div>`;
+    } else {
+      detailListEl.innerHTML = ledgerItems
+        .map((item) => {
+          const owner = getUserById(item.userId);
+          const isIncome = item.kind === "ledger" && item.txType === "income";
+          const catLabel = item.kind === "meal" ? `식비 (${item.slot || "식사"})` : (item.category || "기타");
+          const amountText = isIncome ? `+${formatWon(item.amount)}` : `-${formatWon(item.amount)}`;
+          const amountClass = isIncome ? "amount-plus" : "amount-minus";
+
+          return `
+            <div class="ledger-detail-item">
+              <div>
+                <div class="ledger-detail-tags">
+                  <span class="badge-user">${escapeHtml(owner ? owner.name : "나")}</span>
+                  <span style="font-size:12px; font-weight:700; color:#4338ca;">${escapeHtml(catLabel)}</span>
+                  ${item.kind === "meal" ? `<span class="tag-auto-sync">식단자동연동</span>` : ""}
+                </div>
+                <div class="ledger-item-title">${escapeHtml(item.title)}</div>
+              </div>
+              <div class="ledger-item-right">
+                <span class="${amountClass}">${amountText}</span>
+                <button type="button" class="btn-del-mini" data-delete-id="${item.id}" data-delete-title="${escapeHtml(item.title)}" title="삭제">✕</button>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+
+      detailListEl.querySelectorAll("[data-delete-id]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = btn.getAttribute("data-delete-id");
+          const label = btn.getAttribute("data-delete-title") || "해당 내역";
+          deleteEntryWithConfirm(id, `'${label}' 내역`);
+        });
+      });
+    }
+
+    renderTimeline(visible);
+  }
+
+  // Timeline sorted by: 날짜 최신순 -> 아침, 점심, 저녁, 간식, 운동, 한줄일기, 수입, 지출 순
+  function renderTimeline(visibleEntries) {
+    const filter = state.timelineFilter;
+    const filtered = visibleEntries
+      .filter((e) => filter === "all" || getEntryFilterKey(e) === filter)
+      .slice()
+      .sort((a, b) => {
+        const dateCmp = b.date.localeCompare(a.date);
+        if (dateCmp !== 0) return dateCmp;
+        return getEntryOrderRank(a) - getEntryOrderRank(b);
+      });
+
+    const container = document.getElementById("timelineListContainer");
+    if (filtered.length === 0) {
+      container.innerHTML = `<div class="empty-state">조건에 맞는 최근 기록이 없습니다.</div>`;
+      return;
+    }
+
+    container.innerHTML = filtered
+      .slice(0, 30)
+      .map((item) => {
+        const owner = getUserById(item.userId);
+        let dotColor = "#4f46e5";
+        let catBadge = "";
+        let amountBadge = "";
+        let subLine = "";
+
+        if (item.kind === "meal") {
+          dotColor = "#f97316";
+          const slotName = item.slot || "식사";
+          catBadge = `<span class="badge-cat-meal">🍽️ ${escapeHtml(slotName)}</span>`;
+          amountBadge = `<span class="badge-amount-orange">식비 ${formatWon(item.amount)}</span>`;
+          subLine = `<div class="tl-sub">${escapeHtml(item.title)}</div>`;
+        } else if (item.kind === "workout") {
+          dotColor = "#0284c7";
+          catBadge = `<span class="badge-cat-workout">💪 운동</span>`;
+          amountBadge = `<span class="badge-user">${Number(item.minutes) || 0}분</span>`;
+          subLine = `<div class="tl-sub">${escapeHtml(item.title)}</div>`;
+        } else if (item.kind === "diary") {
+          dotColor = "#7e22ce";
+          const moodIcon = item.mood ? `${item.mood} ` : "";
+          catBadge = `<span class="badge-cat-diary">📖 한줄일기</span>`;
+          subLine = `<div class="tl-sub">${escapeHtml(moodIcon)}${escapeHtml(item.title)}</div>`;
+        } else if (item.kind === "ledger") {
+          if (item.txType === "income") {
+            dotColor = "#16a34a";
+            catBadge = `<span class="badge-amount-green">↗ 수입</span>`;
+            amountBadge = `<span class="badge-amount-green">+${formatWon(item.amount)}</span>`;
+            subLine = `<div class="tl-sub">[${escapeHtml(item.category || "기타")}] ${escapeHtml(item.title)}</div>`;
+          } else {
+            dotColor = "#dc2626";
+            catBadge = `<span class="badge-cat-expense">↘ 지출</span>`;
+            amountBadge = `<span class="badge-amount-red">-${formatWon(item.amount)}</span>`;
+            subLine = `<div class="tl-sub">[${escapeHtml(item.category || "기타")}] ${escapeHtml(item.title)}</div>`;
+          }
+        }
+
+        return `
+          <div class="timeline-item">
+            <span class="timeline-dot" style="color:${dotColor}; background:${dotColor};"></span>
+            <div class="tl-top-meta">
+              <span class="badge-date-dark">${escapeHtml(item.date)}</span>
+              <span class="badge-user">${escapeHtml(owner ? owner.name : "나")}</span>
+              ${catBadge}
+              ${amountBadge}
+            </div>
+            ${subLine}
+            <div class="tl-footer">
+              <button type="button" class="btn-tl-delete" data-tl-delete-id="${item.id}" data-tl-delete-title="${escapeHtml(item.title)}">삭제</button>
+              <button type="button" class="btn-jump-date" data-jump-date="${item.date}">해당 날짜로 이동 ↗</button>
+            </div>
+          </div>
+        `;
+      })
+      .join("");
+
+    container.querySelectorAll("[data-tl-delete-id]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const id = btn.getAttribute("data-tl-delete-id");
+        const label = btn.getAttribute("data-tl-delete-title") || "해당 기록";
+        deleteEntryWithConfirm(id, `'${label}' 기록`);
+      });
+    });
+
+    container.querySelectorAll("[data-jump-date]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const targetDate = btn.getAttribute("data-jump-date");
+        state.currentDate = targetDate;
+        state.mainMode = "today";
+        saveState();
+        renderAll();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        showToast(`${targetDate} 기록으로 이동했습니다.`);
+      });
+    });
+  }
+
+  // ================= RENDER STATS & CHARTS =================
+  function renderStatsView() {
+    const visible = getVisibleEntries();
+    const period = state.statsPeriod;
+    let dateList = [];
+
+    if (period === "7d") {
+      dateList = getDateRangeList(state.currentDate, 7);
+    } else if (period === "14d") {
+      dateList = getDateRangeList(state.currentDate, 14);
+    } else {
+      dateList = getMonthDatesUpTo(state.currentDate);
+    }
+
+    const startDate = dateList[0];
+    const endDate = dateList[dateList.length - 1];
+    document.getElementById("statsRangeDesc").textContent =
+      `선택한 기준일(${startDate} ~ ${endDate}) 기준 기록 분석 (${getScopeLabel()})`;
+
+    document.querySelectorAll("#periodPillsBar .period-pill-btn").forEach((btn) => {
+      btn.classList.toggle("active", btn.getAttribute("data-period") === period);
+    });
+
+    let totalMeal = 0;
+    let totalGeneral = 0;
+    let totalIncome = 0;
+
+    const dailyRows = dateList.map((d) => {
+      const s = computeDayStats(d, visible);
+      totalMeal += s.mealCost;
+      totalGeneral += s.generalExpense;
+      totalIncome += s.income;
+
+      return {
+        date: d,
+        shortLabel: d.slice(5),
+        mealCost: s.mealCost,
+        generalExpense: s.generalExpense,
+        totalExpense: s.totalExpense,
+        workoutMin: s.workoutMin,
+        hasAnyRecord: s.dayEntries.length > 0
+      };
+    });
+
+    const grandTotalExpense = totalMeal + totalGeneral;
+    const avgMealPerDay = dateList.length > 0 ? Math.round(totalMeal / dateList.length) : 0;
+
+    document.getElementById("statsTotalExpense").textContent = formatWon(grandTotalExpense);
+    document.getElementById("statsExpenseBreakdown").textContent =
+      `식비 ${formatWon(totalMeal)} · 일반 ${formatWon(totalGeneral)}`;
+    document.getElementById("statsAvgMeal").textContent = `${formatWon(avgMealPerDay)} / 일`;
+    document.getElementById("statsPeriodIncome").textContent = `기간 수입: ${formatWon(totalIncome)}`;
+
+    const catTotals = {};
+    const palette = ["#f97316", "#4f46e5", "#10b981", "#0ea5e9", "#f59e0b", "#ec4899", "#8b5cf6", "#14b8a6", "#e11d48", "#64748b"];
+
+    visible
+      .filter((e) => dateList.includes(e.date))
+      .forEach((e) => {
+        if (e.kind === "meal") {
+          const label = e.slot ? `${e.slot} 식비` : "점심 식비";
+          catTotals[label] = (catTotals[label] || 0) + (Number(e.amount) || 0);
+        } else if (e.kind === "ledger" && e.txType !== "income") {
+          const label = e.category || "기타 지출";
+          catTotals[label] = (catTotals[label] || 0) + (Number(e.amount) || 0);
+        }
+      });
+
+    const sortedCats = Object.entries(catTotals).sort((a, b) => b[1] - a[1]);
+    const catColors = {};
+    sortedCats.forEach(([name], idx) => {
+      catColors[name] = palette[idx % palette.length];
+    });
+
+    const manWonVal = Math.round(grandTotalExpense / 10000);
+    document.getElementById("donutCenterTotal").textContent =
+      manWonVal > 0 ? `${manWonVal}만원` : formatWon(grandTotalExpense);
+
+    renderCharts(dailyRows, sortedCats, grandTotalExpense, catColors);
+    renderCategoryBars(sortedCats, grandTotalExpense, catColors);
+    renderStatsTable(dailyRows);
+  }
+
+  function renderCharts(dailyRows, sortedCats, grandTotalExpense, catColors) {
+    const labels = dailyRows.map((r) => r.shortLabel);
+    const mealData = dailyRows.map((r) => r.mealCost);
+    const genData = dailyRows.map((r) => r.generalExpense);
+    const workoutData = dailyRows.map((r) => r.workoutMin);
+
+    const barCtx = document.getElementById("dailyExpenseBarChart").getContext("2d");
+    if (barChartInstance) barChartInstance.destroy();
+    barChartInstance = new Chart(barCtx, {
+      type: "bar",
+      data: {
+        labels,
+        datasets: [
+          { label: "식단·식비", data: mealData, backgroundColor: "#f97316", borderRadius: 4, stack: "exp" },
+          { label: "일반 지출", data: genData, backgroundColor: "#16a34a", borderRadius: 4, stack: "exp" }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: { mode: "index", intersect: false },
+        plugins: {
+          legend: { display: false },
+          tooltip: { callbacks: { label: (ctx) => `${ctx.dataset.label}: ${formatWon(ctx.parsed.y)}` } }
+        },
+        scales: {
+          x: { stacked: true, grid: { display: false } },
+          y: { stacked: true, ticks: { callback: (v) => (v >= 10000 ? `${Math.round(v / 10000)}만` : v.toLocaleString()) } }
+        }
+      }
+    });
+
+    const donutCtx = document.getElementById("categoryDonutChart").getContext("2d");
+    if (donutChartInstance) donutChartInstance.destroy();
+    const donutLabels = sortedCats.length ? sortedCats.map((c) => c[0]) : ["지출 없음"];
+    const donutValues = sortedCats.length ? sortedCats.map((c) => c[1]) : [1];
+    const donutBg = sortedCats.length ? sortedCats.map((c) => catColors[c[0]] || "#6366f1") : ["#e5e7eb"];
+
+    donutChartInstance = new Chart(donutCtx, {
+      type: "doughnut",
+      data: {
+        labels: donutLabels,
+        datasets: [{ data: donutValues, backgroundColor: donutBg, borderWidth: 2, borderColor: "#ffffff", hoverOffset: 4 }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        cutout: "66%",
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              label: (ctx) => {
+                if (grandTotalExpense === 0) return "내역 없음";
+                const pct = Math.round((ctx.parsed / grandTotalExpense) * 100);
+                return `${ctx.label}: ${formatWon(ctx.parsed)} (${pct}%)`;
+              }
+            }
+          }
+        }
+      }
+    });
+
+    const lineCtx = document.getElementById("workoutLineChart").getContext("2d");
+    if (lineChartInstance) lineChartInstance.destroy();
+    lineChartInstance = new Chart(lineCtx, {
+      type: "line",
+      data: {
+        labels,
+        datasets: [{
+          label: "운동 시간 (분)",
+          data: workoutData,
+          borderColor: "#0284c7",
+          backgroundColor: "rgba(2, 132, 199, 0.14)",
+          fill: true,
+          tension: 0.25,
+          pointRadius: 4,
+          pointBackgroundColor: "#0284c7"
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: { callbacks: { label: (ctx) => `운동 시간: ${ctx.parsed.y}분` } }
+        },
+        scales: {
+          x: { grid: { display: false } },
+          y: { beginAtZero: true, ticks: { callback: (v) => `${v}분` } }
+        }
+      }
+    });
+  }
+
+  function renderCategoryBars(sortedCats, grandTotalExpense, catColors) {
+    const container = document.getElementById("categoryBreakdownBars");
+    if (!sortedCats.length || grandTotalExpense === 0) {
+      container.innerHTML = `<div class="empty-state">선택한 기간의 지출 데이터가 없습니다.</div>`;
+      return;
+    }
+
+    container.innerHTML = sortedCats
+      .map(([catName, amt]) => {
+        const pct = Math.round((amt / grandTotalExpense) * 100);
+        const color = catColors[catName] || "#6366f1";
+        return `
+          <div class="category-progress-row">
+            <div class="category-progress-top">
+              <span style="display:inline-flex; align-items:center; gap:7px;">
+                <span style="width:9px; height:9px; border-radius:50%; background:${color}; display:inline-block;"></span>
+                <span>${escapeHtml(catName)}</span>
+              </span>
+              <span>${pct}% <span style="color:var(--text-sub); font-weight:600;">(${formatWon(amt)})</span></span>
+            </div>
+            <div class="category-progress-track">
+              <div class="category-progress-fill" style="width:${pct}%; background:${color};"></div>
+            </div>
+          </div>
+        `;
+      })
+      .join("");
+  }
+
+  function renderStatsTable(dailyRows) {
+    const tbody = document.getElementById("statsHistoryTableBody");
+    tbody.innerHTML = dailyRows
+      .slice()
+      .reverse()
+      .map((r) => {
+        const statusHtml = r.hasAnyRecord
+          ? `<span class="status-done-pill">작성완료</span>`
+          : `<span style="color:var(--text-muted); font-size:11px;">미작성</span>`;
+        return `
+          <tr>
+            <td style="font-weight:700;">${escapeHtml(r.date)}</td>
+            <td style="color:var(--orange); font-weight:700;">${formatWon(r.mealCost)}</td>
+            <td style="color:var(--green); font-weight:700;">${formatWon(r.generalExpense)}</td>
+            <td style="font-weight:800;">${formatWon(r.totalExpense)}</td>
+            <td style="color:var(--blue); font-weight:700;">${r.workoutMin}분</td>
+            <td>${statusHtml}</td>
+          </tr>
+        `;
+      })
+      .join("");
+  }
+
+  // ================= USER MODAL =================
+  function openUserModal() {
+    renderUserModalContent();
+    document.getElementById("userAuthModal").classList.add("open");
+  }
+
+  function closeUserModal() {
+    document.getElementById("userAuthModal").classList.remove("open");
+  }
+
+  function renderUserModalContent() {
+    document.getElementById("addUserBoxTitle").textContent = `새 사용자 추가 (${state.users.length}/${MAX_USERS}명)`;
+    const addBtn = document.getElementById("addNewUserBtn");
+    addBtn.disabled = state.users.length >= MAX_USERS;
+    addBtn.style.opacity = state.users.length >= MAX_USERS ? "0.5" : "1";
+
+    const listEl = document.getElementById("modalUserPermissionList");
+    listEl.innerHTML = state.users
+      .map((u, idx) => {
+        const isCurrent = u.id === state.activeUserId;
+        const otherUsers = state.users.filter((other) => other.id !== u.id);
+        const allowed = Array.isArray(u.allowedViewerIds) ? u.allowedViewerIds : [];
+
+        const checkboxesHtml =
+          otherUsers.length === 0
+            ? `<div style="font-size:12px; color:var(--text-muted); margin-top:6px;">다른 사용자를 추가하면 기록 열람 권한을 설정할 수 있습니다.</div>`
+            : `<div class="perm-check-grid">
+                ${otherUsers
+                  .map((target) => {
+                    const checked = allowed.includes(target.id) ? "checked" : "";
+                    return `
+                      <label class="perm-check-label">
+                        <input type="checkbox" data-perm-owner="${u.id}" data-perm-viewer="${target.id}" ${checked} />
+                        <span>${escapeHtml(target.name)}에게 열람 허용</span>
+                      </label>
+                    `;
+                  })
+                  .join("")}
+              </div>`;
+
+        return `
+          <div class="user-perm-card">
+            <div class="user-perm-top">
+              <div style="display:flex; align-items:center; gap:8px;">
+                <span style="width:22px; height:22px; border-radius:50%; background:${u.color}; color:#fff; font-size:11px; font-weight:800; display:inline-flex; align-items:center; justify-content:center;">${idx + 1}</span>
+                <span style="font-weight:800; font-size:14px;">${escapeHtml(u.name)}</span>
+                ${isCurrent ? `<span class="badge-current-user">현재 접속중</span>` : ""}
+              </div>
+              ${u.id !== "u-me" ? `<button type="button" class="btn-remove-user" data-remove-user="${u.id}" data-remove-name="${escapeHtml(u.name)}">삭제</button>` : ""}
+            </div>
+            <div style="font-size:12px; color:var(--text-sub);">내 기록을 볼 수 있도록 허용할 사용자 선택:</div>
+            ${checkboxesHtml}
+          </div>
+        `;
+      })
+      .join("");
+
+    listEl.querySelectorAll("[data-perm-owner]").forEach((cb) => {
+      cb.addEventListener("change", () => {
+        const ownerId = cb.getAttribute("data-perm-owner");
+        const viewerId = cb.getAttribute("data-perm-viewer");
+        const owner = state.users.find((x) => x.id === ownerId);
+        if (!owner) return;
+        if (!Array.isArray(owner.allowedViewerIds)) owner.allowedViewerIds = [];
+        if (cb.checked) {
+          if (!owner.allowedViewerIds.includes(viewerId)) owner.allowedViewerIds.push(viewerId);
+        } else {
+          owner.allowedViewerIds = owner.allowedViewerIds.filter((id) => id !== viewerId);
+        }
+      });
+    });
+
+    listEl.querySelectorAll("[data-remove-user]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const targetId = btn.getAttribute("data-remove-user");
+        const targetName = btn.getAttribute("data-remove-name") || "사용자";
+        if (!confirmAction(`'${targetName}' 사용자를 정말 삭제하시겠습니까?`)) return;
+        state.users = state.users.filter((u) => u.id !== targetId);
+        state.users.forEach((u) => {
+          u.allowedViewerIds = (u.allowedViewerIds || []).filter((id) => id !== targetId);
+        });
+        if (state.activeUserId === targetId) state.activeUserId = "u-me";
+        saveState();
+        renderUserModalContent();
+        renderHeader();
+        showToast(`'${targetName}' 사용자가 삭제되었습니다.`);
+      });
+    });
+  }
+
+  // ================= EVENT BINDINGS =================
+  function bindEvents() {
+    document.getElementById("activeUserSelect").addEventListener("change", (e) => {
+      state.activeUserId = e.target.value;
+      saveState();
+      renderAll();
+      const u = getUserById(state.activeUserId);
+      showToast(`${u ? u.name : "사용자"} 기록으로 전환되었습니다.`);
+    });
+
+    document.getElementById("viewScopeSelect").addEventListener("change", (e) => {
+      state.viewScope = e.target.value;
+      saveState();
+      renderAll();
+    });
+
+    // 새로고침 / 초기화 버튼 실행 여부 확인
+    document.getElementById("resetDemoBtn").addEventListener("click", () => {
+      const ok = confirmAction("기록과 설정을 초기 샘플 상태로 새로고침(초기화)하시겠습니까?");
+      if (!ok) return;
+      state = getDefaultState();
+      saveState();
+      renderAll();
+      showToast("초기 샘플 데이터로 새로고침되었습니다.");
+    });
+
+    document.querySelectorAll("#modeTodayBtn, #modeStatsBtn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.mainMode = btn.getAttribute("data-mode");
+        saveState();
+        renderAll();
+      });
+    });
+
+    document.getElementById("prevDayBtn").addEventListener("click", () => {
+      state.currentDate = shiftDate(state.currentDate, -1);
+      saveState();
+      renderAll();
+    });
+
+    document.getElementById("nextDayBtn").addEventListener("click", () => {
+      state.currentDate = shiftDate(state.currentDate, 1);
+      saveState();
+      renderAll();
+    });
+
+    document.getElementById("dateInput").addEventListener("change", (e) => {
+      if (e.target.value) {
+        state.currentDate = e.target.value;
+        saveState();
+        renderAll();
+      }
+    });
+
+    document.getElementById("goTodayBtn").addEventListener("click", () => {
+      state.currentDate = "2026-12-04";
+      saveState();
+      renderAll();
+      showToast("기준일(2026-12-04)로 이동했습니다.");
+    });
+
+    document.getElementById("subTabDailyBtn").addEventListener("click", () => {
+      state.todaySubTab = "daily";
+      saveState();
+      renderHeader();
+    });
+
+    document.getElementById("subTabLedgerBtn").addEventListener("click", () => {
+      state.todaySubTab = "ledger";
+      saveState();
+      renderHeader();
+      renderLedgerCategorySelect();
+    });
+
+    // Save 4 separated meal slots & auto-sync to ledger
+    document.getElementById("saveMealsBtn").addEventListener("click", () => {
+      const slotsConfig = [
+        { slot: "아침", menuId: "mealBreakfastMenu", amtId: "mealBreakfastAmt" },
+        { slot: "점심", menuId: "mealLunchMenu", amtId: "mealLunchAmt" },
+        { slot: "저녁", menuId: "mealDinnerMenu", amtId: "mealDinnerAmt" },
+        { slot: "간식&음료", menuId: "mealSnackMenu", amtId: "mealSnackAmt" }
+      ];
+
+      let savedCount = 0;
+      const baseTs = Date.now();
+
+      slotsConfig.forEach((cfg, idx) => {
+        const menuEl = document.getElementById(cfg.menuId);
+        const amtEl = document.getElementById(cfg.amtId);
+        const menuVal = menuEl.value.trim();
+        const amtVal = Number(amtEl.value);
+
+        if (menuVal || amtVal > 0) {
+          state.entries.push({
+            id: "e-meal-" + (baseTs + idx),
+            date: state.currentDate,
+            userId: state.activeUserId,
+            kind: "meal",
+            slot: cfg.slot,
+            title: menuVal || `${cfg.slot} 식사`,
+            amount: amtVal > 0 ? amtVal : 0,
+            isAutoMealSync: true
+          });
+          menuEl.value = "";
+          amtEl.value = "";
+          savedCount++;
+        }
+      });
+
+      if (savedCount === 0) {
+        showToast("아침·점심·저녁·간식&음료 중 메뉴 또는 금액을 입력해주세요.");
+        return;
+      }
+
+      saveState();
+      renderAll();
+      showToast(`${savedCount}개 식단 항목이 저장되고 가계부 식비에 자동 연동되었습니다.`);
+    });
+
+    // Add custom workout sport
+    document.getElementById("confirmAddSportBtn").addEventListener("click", () => {
+      const input = document.getElementById("newSportNameInput");
+      const name = input.value.trim();
+      if (!name) {
+        showToast("추가할 운동종목을 입력해주세요.");
+        input.focus();
+        return;
+      }
+      if (!state.sportsList.includes(name)) {
+        state.sportsList.push(name);
+      }
+      state.selectedSport = name;
+      input.value = "";
+      document.getElementById("customSportForm").classList.remove("open");
+      saveState();
+      renderSportChips();
+      showToast(`'${name}' 운동종목이 추가되었습니다.`);
+    });
+
+    // Save workout record
+    document.getElementById("saveWorkoutBtn").addEventListener("click", () => {
+      const mins = Number(document.getElementById("workoutMinutesInput").value);
+      const memo = document.getElementById("workoutMemoInput").value.trim();
+      const sport = state.selectedSport || "운동";
+
+      if (!mins || mins <= 0) {
+        showToast("운동 시간(분)을 입력해주세요.");
+        return;
+      }
+
+      const detailTitle = memo ? `${sport} (${mins}분) · ${memo}` : `${sport} (${mins}분)`;
+      state.entries.push({
+        id: "e-work-" + Date.now(),
+        date: state.currentDate,
+        userId: state.activeUserId,
+        kind: "workout",
+        sport,
+        title: detailTitle,
+        minutes: mins
+      });
+
+      document.getElementById("workoutMinutesInput").value = "";
+      document.getElementById("workoutMemoInput").value = "";
+      saveState();
+      renderAll();
+      showToast(`${sport} ${mins}분 운동기록이 저장되었습니다.`);
+    });
+
+    // Mood icon selection
+    document.querySelectorAll("#moodPickerRow .mood-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.selectedMood = btn.getAttribute("data-mood");
+        saveState();
+        renderMoodButtons();
+      });
+    });
+
+    // Save one-line diary with mood icon
+    document.getElementById("saveDiaryBtn").addEventListener("click", () => {
+      const input = document.getElementById("oneLineDiaryInput");
+      const text = input.value.trim();
+      if (!text) {
+        showToast("오늘의 한줄 일기를 입력해주세요.");
+        input.focus();
+        return;
+      }
+
+      state.entries.push({
+        id: "e-diary-" + Date.now(),
+        date: state.currentDate,
+        userId: state.activeUserId,
+        kind: "diary",
+        mood: state.selectedMood || "😊",
+        title: text
+      });
+
+      input.value = "";
+      saveState();
+      renderAll();
+      showToast("오늘의 한줄 일기가 저장되었습니다.");
+    });
+
+    // Ledger type toggle (expense / income)
+    document.getElementById("typeExpenseBtn").addEventListener("click", () => {
+      state.currentTxType = "expense";
+      saveState();
+      renderLedgerCategorySelect();
+    });
+
+    document.getElementById("typeIncomeBtn").addEventListener("click", () => {
+      state.currentTxType = "income";
+      saveState();
+      renderLedgerCategorySelect();
+    });
+
+    // Toggle & Add custom ledger category for current txType
+    document.getElementById("toggleAddLedgerCatBtn").addEventListener("click", () => {
+      const box = document.getElementById("customLedgerCatBox");
+      box.classList.toggle("open");
+      if (box.classList.contains("open")) {
+        document.getElementById("newLedgerCatInput").focus();
+      }
+    });
+
+    document.getElementById("confirmAddLedgerCatBtn").addEventListener("click", () => {
+      const input = document.getElementById("newLedgerCatInput");
+      const newCat = input.value.trim();
+      if (!newCat) {
+        showToast("추가할 항목 이름을 입력해주세요.");
+        input.focus();
+        return;
+      }
+      const txType = state.currentTxType || "expense";
+      if (!Array.isArray(state.ledgerCategories[txType])) {
+        state.ledgerCategories[txType] = [];
+      }
+      if (!state.ledgerCategories[txType].includes(newCat)) {
+        state.ledgerCategories[txType].push(newCat);
+      }
+      input.value = "";
+      document.getElementById("customLedgerCatBox").classList.remove("open");
+      saveState();
+      renderLedgerCategorySelect();
+      document.getElementById("ledgerCategorySelect").value = newCat;
+      const typeLabel = txType === "income" ? "수입" : "지출";
+      showToast(`${typeLabel} '${newCat}' 항목이 추가되었습니다.`);
+    });
+
+    // Submit ledger item
+    document.getElementById("addLedgerSubmitBtn").addEventListener("click", () => {
+      const txType = state.currentTxType || "expense";
+      const cat = document.getElementById("ledgerCategorySelect").value;
+      const desc = document.getElementById("ledgerDescInput").value.trim();
+      const amt = Number(document.getElementById("ledgerAmountInput").value);
+
+      if (!desc) {
+        showToast("가계부 내용을 입력해주세요.");
+        return;
+      }
+      if (!amt || amt <= 0) {
+        showToast("올바른 금액을 입력해주세요.");
+        return;
+      }
+
+      state.entries.push({
+        id: "e-led-" + Date.now(),
+        date: state.currentDate,
+        userId: state.activeUserId,
+        kind: "ledger",
+        txType,
+        category: cat,
+        title: desc,
+        amount: amt,
+        isAutoMealSync: false
+      });
+
+      document.getElementById("ledgerDescInput").value = "";
+      document.getElementById("ledgerAmountInput").value = "";
+      saveState();
+      renderAll();
+      showToast(`${txType === "income" ? "수입" : "지출"} 내역이 추가되었습니다.`);
+    });
+
+    // Timeline filter chips
+    document.querySelectorAll("#timelineFilterBar .filter-chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        state.timelineFilter = chip.getAttribute("data-filter");
+        document.querySelectorAll("#timelineFilterBar .filter-chip").forEach((c) => {
+          c.classList.toggle("active", c === chip);
+        });
+        saveState();
+        renderTimeline(getVisibleEntries());
+      });
+    });
+
+    // Stats period pills
+    document.querySelectorAll("#periodPillsBar .period-pill-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.statsPeriod = btn.getAttribute("data-period");
+        saveState();
+        renderStatsView();
+      });
+    });
+
+    // User Modal controls
+    document.getElementById("openUserModalBtn").addEventListener("click", openUserModal);
+    document.getElementById("closeUserModalBtn").addEventListener("click", closeUserModal);
+    document.getElementById("userAuthModal").addEventListener("click", (e) => {
+      if (e.target.id === "userAuthModal") closeUserModal();
+    });
+
+    document.getElementById("addNewUserBtn").addEventListener("click", () => {
+      if (state.users.length >= MAX_USERS) {
+        showToast(`최대 ${MAX_USERS}명까지만 추가할 수 있습니다.`);
+        return;
+      }
+      const nameInput = document.getElementById("newUserNameInput");
+      const colorSelect = document.getElementById("newUserColorSelect");
+      const name = nameInput.value.trim();
+      if (!name) {
+        showToast("이름 또는 닉네임을 입력해주세요.");
+        nameInput.focus();
+        return;
+      }
+      state.users.push({
+        id: "u-" + Date.now(),
+        name,
+        color: colorSelect.value,
+        allowedViewerIds: []
+      });
+      nameInput.value = "";
+      saveState();
+      renderUserModalContent();
+      renderHeader();
+      showToast(`'${name}' 사용자가 추가되었습니다.`);
+    });
+
+    document.getElementById("saveUserPermissionsBtn").addEventListener("click", () => {
+      saveState();
+      closeUserModal();
+      renderAll();
+      showToast("사용자 및 열람 권한 설정이 저장되었습니다.");
+    });
+  }
+
+  function escapeHtml(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function renderAll() {
+    renderHeader();
+    renderLedgerCategorySelect();
+    renderSportChips();
+    renderMoodButtons();
+    if (state.mainMode === "today") {
+      renderTodayView();
+    } else {
+      renderStatsView();
+    }
+  }
+
+  bindEvents();
+  renderAll();
+})();
+</script>
+</body>
+</html>
